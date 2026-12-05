@@ -334,4 +334,18 @@
         2 sweep-failures)
 (assert (= 0 sweep-failures) "the class sweep found a straggler")
 
+# The version guard: the dofile's import-time check passes on the real
+# module (cell 1), and the exported check refuses a module missing the
+# 0.2.0 surface, naming the version (cell 2).
+(def surface-check (binding-value 'surface-check))
+(cell "surface check accepts the installed janet-json"
+  (do (dofile "itf/substrate.janet") true))
+(cell "surface check refuses an empty module table, naming the version"
+  (do
+    (def [state message] (protect (surface-check @{})))
+    (def text (string message))
+    (and (not state)
+         (string/find "janet-json 0.2.0" text)
+         (string/find "lacks" text))))
+
 (printf "smoke-substrate cells=%d" cells)

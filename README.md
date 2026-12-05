@@ -288,7 +288,9 @@ GitLab and Tangled run it too.
 
 ## Dependency
 
-The library declares one dependency, [janet-json][json] 0.2.0.
+The library declares one dependency, [janet-json][json] **0.2.0 or
+later**. Older modules lack the surface the adapter reads, and the
+library refuses them at import with a named error.
 `deps-pin.txt` records the commit and the SHA-256 digest of the module's bytes. The suite
 fetches the pinned module and verifies the digest.
 

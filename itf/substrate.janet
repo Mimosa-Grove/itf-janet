@@ -10,6 +10,36 @@
 (import jennystats/json :as json)
 (import ./refusal :as refusal)
 
+# The version guard: the substrate's contract is janet-json 0.2.0 or
+# later. An older module lacks the node-fact surface, and the failure
+# mode must be a named error at import, not a mystery failure mid-read.
+# The dependency exposes no version symbol, so the surface itself is the
+# version check: every symbol the adapter and the writer consume.
+(def- required-surface
+  @['json/parse 'json/decode 'json/encode 'json/encode-tree
+    'json/node? 'json/node-kind 'json/node-path 'json/node-offset
+    'json/node-members 'json/node-items 'json/node-string 'json/node-number
+    'json/member-key 'json/member-key-offset 'json/member-value
+    'json/refusal? 'json/refusal-kind 'json/refusal-path 'json/refusal-offset
+    'json/refusal-text 'json/refusal-offset-first
+    'json/number-node 'json/string-node 'json/object-node 'json/array-node
+    'json/true-node 'json/false-node 'json/null-node])
+
+(defn surface-check
+  "The 0.2.0 surface's presence in a janet-json module table (the keys are
+  the module's prefixed names, as janet registers them), or a named error
+  naming the missing symbols. Exported for the guard cell; the substrate
+  module is internal, so this is not public surface."
+  [m]
+  (def missing (seq [s :in required-surface :when (nil? (get m s))] (string s)))
+  (unless (empty? missing)
+    (error (string "itf/substrate requires janet-json 0.2.0 or later; "
+                   "the installed module lacks: "
+                   (string/join missing ", "))))
+  :ok)
+
+(surface-check (import jennystats/json))
+
 # The substrate's container bound, transcribed from janet-json 0.2.0. The
 # bound cell proves it against the substrate: 1024 nested arrays parse.
 (def depth-bound 1024)
