@@ -1,0 +1,7 @@
+# itf-janet substrate pin. The manifest declares the URL; this
+# file declares the tested version. A pin move is a change request.
+url https://github.com/jennystats/janet-json
+tag 0.2.0
+commit c56bd6ad
+module jennystats/json.janet
+sha256 9187f0e88c1d205610aa5bc4b2a5ea3d9c60cb8636b4ec9b0a61d6f14b13a8a1

@@ -1,0 +1,69 @@
+# .gitlab-ci.yml - the suite and specification-gate jobs over the Janet floor.
+# The suite job builds Janet 1.42.1 and 1.43.0 and runs the package suite. The
+# spec job installs the pinned Quint, quint-audit and JVM toolchain and runs
+# the specification gate over the shipped set.
+stages:
+  - suite
+  - spec
+
+variables:
+  QUINT_VERSION: "0.34.0"
+  OCAML_VERSION: "5.3.0"
+  QUINT_AUDIT_PIN: "git+https://github.com/Mimosa-Grove/quint-audit.git#9beac8d"
+  OPAMROOT: "$CI_PROJECT_DIR/.ci-deps/opam"
+
+default:
+  timeout: 90m
+
+suite:
+  stage: suite
+  image: debian:bookworm-slim
+  parallel:
+    matrix:
+      - JANET_VERSION: ["1.42.1", "1.43.0"]
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends ca-certificates curl
+      gcc make libc6-dev tar
+  script:
+    - curl -fsSL -o janet.tar.gz
+      "https://github.com/janet-lang/janet/archive/refs/tags/v${JANET_VERSION}.tar.gz"
+    - tar -xzf janet.tar.gz
+    - make -C "janet-${JANET_VERSION}" -j4
+    - export PATH="$PWD/janet-${JANET_VERSION}/build:$PATH"
+    - test "$(janet -e '(print janet/version)')" = "$JANET_VERSION"
+    - ./run_tests.sh
+
+spec:
+  stage: spec
+  image: node:20-bookworm
+  cache:
+    key: opam-$OCAML_VERSION
+    paths:
+      - .ci-deps/opam
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends ca-certificates curl git jq
+      build-essential diffutils opam m4 pkg-config rsync unzip bubblewrap gpg
+    # Apalache is compiled for Java 21; Debian bookworm ships 17.
+    - curl -fsSL 'https://packages.adoptium.net/artifactory/api/gpg/key/public'
+      | gpg --dearmor -o /etc/apt/trusted.gpg.d/adoptium.gpg
+    - echo "deb https://packages.adoptium.net/artifactory/deb bookworm main"
+      > /etc/apt/sources.list.d/adoptium.list
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends temurin-21-jre
+    - java -version 2>&1 | grep -q 'version "21\.'
+    - npm install -g "@informalsystems/quint@${QUINT_VERSION}"
+    - test "$(quint --version)" = "$QUINT_VERSION"
+    - |
+      if [ ! -d "$OPAMROOT/$OCAML_VERSION" ]; then
+        opam init --disable-sandboxing --bare --no-setup --yes
+        opam switch create "$OCAML_VERSION" --yes
+      fi
+    - eval "$(opam env --switch="$OCAML_VERSION" --set-switch)"
+    - opam pin add --yes quint-audit "$QUINT_AUDIT_PIN"
+    - opam install --yes quint-audit
+    - test "$(ocamlopt -version)" = "$OCAML_VERSION"
+  script:
+    - eval "$(opam env --switch="$OCAML_VERSION" --set-switch)"
+    - ./scripts/spec-gate.sh

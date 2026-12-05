@@ -1,0 +1,6 @@
+# The specification set ships in the package; specs-pin.txt carries the pin.
+
+# Build artefacts.
+/_build/
+/_apalache-out/
+/tmp/

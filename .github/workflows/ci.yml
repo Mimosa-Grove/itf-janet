@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        janet: ["1.42.1", "1.43.0"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build Janet ${{ matrix.janet }}
+        run: |
+          curl -fsSL -o janet.tar.gz \
+            "https://github.com/janet-lang/janet/archive/refs/tags/v${{ matrix.janet }}.tar.gz"
+          tar -xzf janet.tar.gz
+          make -C "janet-${{ matrix.janet }}" -j4
+          echo "$PWD/janet-${{ matrix.janet }}/build" >> "$GITHUB_PATH"
+
+      - name: Assert the Janet version
+        run: test "$(janet -e '(print janet/version)')" = "${{ matrix.janet }}"
+
+      - name: Run the suite
+        run: ./run_tests.sh
+
+  spec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install the Quint toolchain
+        run: |
+          npm install -g @informalsystems/quint@0.34.0
+          test "$(quint --version)" = "0.34.0"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Assert the Java version
+        run: java -version 2>&1 | grep -q 'version "21\.'
+
+      - name: Set up OCaml for the specification linter
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3.0"
+
+      - name: Install the specification linter
+        run: |
+          opam pin add --yes quint-audit \
+            'git+https://github.com/Mimosa-Grove/quint-audit.git#9beac8d'
+          opam install --yes quint-audit
+
+      - name: Assert the OCaml version
+        run: test "$(ocamlopt -version)" = "5.3.0"
+
+      - name: Run the specification gate
+        run: opam exec -- sh ./scripts/spec-gate.sh

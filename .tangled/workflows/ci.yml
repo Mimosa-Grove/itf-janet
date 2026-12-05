@@ -1,0 +1,57 @@
+# .tangled/workflows/ci.yml - the suite and specification-gate job over the
+# Janet floor. The toolchain step installs the pinned Quint, quint-audit and
+# JVM set; the gate step runs both Janet floor versions and the shipped
+# specification gate.
+when:
+  - event: ["push", "pull_request", "manual"]
+    branch: ["main"]
+
+engine: microvm
+image: nixos
+
+dependencies:
+  - opam
+  - nodejs_20
+  - jdk21
+  - z3
+  - git
+  - curl
+  - cacert
+  - gnutar
+  - gzip
+  - gnumake
+  - gcc
+  - gnugrep
+  - m4
+  - pkg-config
+  - unzip
+  - bubblewrap
+
+steps:
+  - name: "Install the toolchain"
+    command: |
+      set -eu
+      npm install -g @informalsystems/quint@0.34.0
+      test "$(quint --version)" = "0.34.0"
+      opam init --disable-sandboxing --bare --no-setup --yes
+      opam switch create 5.3.0 --yes
+      eval "$(opam env --switch=5.3.0 --set-switch)"
+      opam pin add --yes quint-audit \
+        'git+https://github.com/Mimosa-Grove/quint-audit.git#9beac8d'
+      opam install --yes quint-audit
+      test "$(ocamlopt -version)" = "5.3.0"
+      java -version 2>&1 | grep -q 'version "21\.'
+
+  - name: "Build the Janet floor, run the suite and the specification gate"
+    command: |
+      set -eu
+      for JANET_VERSION in 1.42.1 1.43.0; do
+        curl -fsSL -o "janet-${JANET_VERSION}.tar.gz" \
+          "https://github.com/janet-lang/janet/archive/refs/tags/v${JANET_VERSION}.tar.gz"
+        tar -xzf "janet-${JANET_VERSION}.tar.gz"
+        make -C "janet-${JANET_VERSION}" -j4
+        test "$(janet-${JANET_VERSION}/build/janet -e '(print janet/version)')" = "$JANET_VERSION"
+        PATH="$PWD/janet-${JANET_VERSION}/build:$PATH" ./run_tests.sh
+      done
+      eval "$(opam env --switch=5.3.0 --set-switch)"
+      sh ./scripts/spec-gate.sh

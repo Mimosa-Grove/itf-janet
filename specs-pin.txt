@@ -1,0 +1,16 @@
+# itf-janet specification-set pin.
+# The digest follows the corpus digest construction: per-file sha256sum lines
+# ("<sha256>  <name>"), byte-sorted as whole lines, one SHA-256 over that
+# file. A moved file is a refusal that names the file.
+digest 7b2645e2e3ebf68bbe85fee281cc17e023f99d1f601c1966364c50cf835acc8d
+00-scope.md  096a63f56e7889e2366961df838e001cffab1b5662c5857337501a247d42242e
+01-contract.md  a6d94180d9aa617146624306fe2b0c2ed93c2c147663458890467a7166e5ee86
+ac-traceability.md  0693a5d8886f1f470bf6856c4e9a3cefcaf42a1dacaa335b0c527251a15bf29c
+boundary.qnt  4730811bae95a12b15f82e4783e41951cf2a12820c5274ead06f39243b8ca23d
+budget.qnt  507b1105056ce63840084ae2d6ffbc5a41153853e18bce6c5a28af3b64aef198
+coverage.md  8e04fa025288261853ada9402472ec82386d594042f38ef7ba7541d652f795a1
+integer_text.qnt  ca04cc604c1e21312fab695ff76327b84ff7e2c395665d5be29e4740222d34f7
+reader_refusals.qnt  51ef63d10239eca7cf59c563f4804af8832854d5689d202308beede752bd2d1a
+trace_structure.qnt  5b57b1d814375b8ea398dd174054b860231a067db8180b51788068b6bf5160f7
+value_forms.qnt  62225b4bab76dcc87e532044ead414054f9fdba76ec19d33fcbc77a9710f729f
+writer_determinism.qnt  2670584aaf35a24850404eeda00cb50eec79009de813b0469798f5046f1c0cd0
