@@ -13,8 +13,7 @@ and a small amount of metadata.
 The library reads a trace into a Janet value. It writes a Janet value back as
 canonical trace bytes. It reports every rejection as a named refusal. A refusal
 carries a JSON path and a byte offset where the input supplies one. The library
-never repairs an input. No other ITF library exists for Janet, so this is the
-first.
+never repairs an input.
 
 [adr]: https://apalache-mc.org/docs/adr/015adr-trace.html
 
@@ -283,7 +282,7 @@ so no band is claimed on either input. Full figures are in
 ## Specifications
 
 The library's contract lives in seven Quint modules under `specs/`. Each module
-passes `quint verify` and the `quint-audit` lint. The package ships the pinned
+passes `quint verify` and the [`quint-audit`][quint-audit] lint. The package ships the pinned
 set, and `scripts/spec-gate.sh` runs the gate. The CI workflows on GitHub,
 GitLab and Tangled run it too.
 
@@ -294,6 +293,7 @@ The library declares one dependency, [janet-json][json] 0.2.0.
 fetches the pinned module and verifies the digest.
 
 [json]: https://github.com/jennystats/janet-json
+[quint-audit]: https://github.com/Mimosa-Grove/quint-audit
 
 ## Tests
 
