@@ -79,7 +79,7 @@ The program prints:
 ## Install
 
 The library is one module directory `itf/` and one declared dependency,
-[janet-json][json] 0.2.0. Three ways to load it:
+[janet-json][json] 0.2.0. Four ways to load it:
 
 - **Run from a clone.** The quick start sets `JANET_PATH` to the clone root and
   the fetched dependency, so nothing is installed.
@@ -89,9 +89,15 @@ The library is one module directory `itf/` and one declared dependency,
 - **Import by path.** The absolute form needs the `.janet` extension:
   `(import "/path/to/itf-janet/itf/reader.janet")`. The dependency must still
   resolve on the module path.
+- **Install the native bundle.** Install [janet-json][json] with
+  `janet-pm install https://github.com/jennystats/janet-json`. Then run
+  `janet-pm install` from the clone. The bundle declares its dependency in
+  `bundle/info.jdn`. `janet-pm test` runs the suite through the bundle's
+  `check` hook.
 
 The manifest `project.janet` declares the module directory and the dependency
-for a package manager that reads jpm manifests.
+for a package manager that reads jpm manifests. The native bundle lives in
+`bundle/`, so the package installs with nothing but Janet.
 
 ## Reading a trace
 
