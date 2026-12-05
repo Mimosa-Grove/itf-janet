@@ -74,7 +74,7 @@ jobs:
           opam install --yes quint-audit
 
       - name: Assert the OCaml version
-        run: opam exec -- test "$(ocamlopt -version)" = "5.3.0"
+        run: opam exec -- sh -c 'test "$(ocamlopt -version)" = "5.3.0"'
 
       - name: Run the specification gate
         run: opam exec -- sh ./scripts/spec-gate.sh
