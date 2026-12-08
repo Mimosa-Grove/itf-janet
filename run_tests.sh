@@ -103,6 +103,13 @@ else
   echo "FAMILY SKIP: ITF_OCAML_ROOT is unset; the family binding did not run"
 fi
 
+# The interop block runs the harness on every commit. The harness's Tier A
+# conformance cell runs before its gate, and the harness prints INTEROP SKIP
+# when a gate variable is unset, so the published suite stays offline.
+if ! janet tests/interop.janet; then
+  fail=1
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "RESULT: pass"
   echo "RUN TESTS END-MARKER"

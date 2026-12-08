@@ -337,6 +337,25 @@ ITF_OCAML_ROOT=/path/to/itf-ocaml ./run_tests.sh
 
 `scripts/family-pin-check.janet` runs the same check standalone.
 
+The interop run proves the two published members interoperate. The four gate
+variables opt in: `ITF_INTEROP_ROOT`, `ITF_CORPUS_ROOT`, `ITF_OCAML_ROOT`
+and `ITF_JANET_RELEASE`. The suite then reads the 79 bound accepted corpus
+rows with the Janet reader. It writes each row with the Janet writer and
+checks the bytes with a resolved quint-checktrace. The resolver reuses an
+installed binary at or above version 0.2.5 and builds the pinned 0.2.6
+archive only on a miss. The run also emits one malformed document per
+reachable family read kind and compares the refusal classes through a
+26-row alignment table. Two rows are named findings. The ambiguous record
+shape is a known divergence. The cycle kind is not reachable from a
+serialised trace. One corpus row is write-refused by contract, because the
+writer refuses non-canonical integer text, and the run reports that row as
+a named finding. An unset gate prints a skip line and keeps `RESULT: pass`.
+
+```sh
+ITF_INTEROP_ROOT=/path/to/run-root ITF_CORPUS_ROOT=/path/to/quint-checktrace \
+  ITF_OCAML_ROOT=/path/to/itf-ocaml ITF_JANET_RELEASE=0.2.0 ./run_tests.sh
+```
+
 ## Terms
 
 - ADR-015: the Apalache architecture-decision record that states the
