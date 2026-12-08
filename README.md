@@ -325,6 +325,18 @@ The specification gate is separate. `scripts/spec-gate.sh` runs the
 substrate digest; run it after the suite with
 `JANET_PATH="$PWD/_build/deps" janet scripts/pin-check.janet`.
 
+`family-pin.txt` records the family contract binding: the itf-ocaml
+specification set at the `0.2.0` tag, with its spec-set digest.
+With `ITF_OCAML_ROOT` set to an itf-ocaml checkout at the pinned commit, the
+suite also runs the family drift check, which re-derives that digest and
+refuses a mismatch:
+
+```sh
+ITF_OCAML_ROOT=/path/to/itf-ocaml ./run_tests.sh
+```
+
+`scripts/family-pin-check.janet` runs the same check standalone.
+
 ## Terms
 
 - ADR-015: the Apalache architecture-decision record that states the

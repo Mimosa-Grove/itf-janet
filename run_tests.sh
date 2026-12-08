@@ -92,9 +92,22 @@ else
   echo "CORPUS SKIP: ITF_CORPUS_ROOT is unset; the corpus binding did not run"
 fi
 
+if [ -n "${ITF_OCAML_ROOT:-}" ]; then
+  if ! janet scripts/family-pin-check.janet "$ITF_OCAML_ROOT"; then
+    fail=1
+  fi
+  if ! janet scripts/family-refusal-probes.janet "$ITF_OCAML_ROOT"; then
+    fail=1
+  fi
+else
+  echo "FAMILY SKIP: ITF_OCAML_ROOT is unset; the family binding did not run"
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "RESULT: pass"
+  echo "RUN TESTS END-MARKER"
 else
   echo "RESULT: fail"
+  echo "RUN TESTS END-MARKER"
   exit 1
 fi
